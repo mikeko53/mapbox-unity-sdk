@@ -530,7 +530,12 @@ namespace Mapbox.ImageModule.Terrain.TerrainStrategies
 				// sharedMesh is assigned, so the main-thread step is near-free.
 				var handle = new BakeColliderJob
 				{
+#if UNITY_6000_5_OR_NEWER
+					// Unity 6.5 compatibility: Mesh baking now keys on EntityId.
+					MeshId = mesh.GetEntityId(),
+#else
 					MeshId = mesh.GetInstanceID(),
+#endif
 					CookingOptions = TerrainColliderCookingOptions
 				}.Schedule();
 				Runnable.Instance.StartCoroutine(CompleteBakeAndAssign(meshCollider, mesh, handle));
@@ -681,7 +686,12 @@ namespace Mapbox.ImageModule.Terrain.TerrainStrategies
 		/// </summary>
 		private struct BakeColliderJob : IJob
 		{
+#if UNITY_6000_5_OR_NEWER
+			// Unity 6.5 compatibility: Physics.BakeMesh(int, ...) is obsolete as an error.
+			public EntityId MeshId;
+#else
 			public int MeshId;
+#endif
 			public MeshColliderCookingOptions CookingOptions;
 
 			public void Execute()
